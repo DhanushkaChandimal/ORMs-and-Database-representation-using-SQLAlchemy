@@ -27,5 +27,16 @@ class Loan(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     loan_date: Mapped[date] = mapped_column(db.Date)
     member_id: Mapped[int] = mapped_column(db.ForeignKey('members.id'))
+    
+class Book(Base):
+    __tablename__ = 'books'
+    
+    id: Mapped[int] = mapped_column(primary_key=True)
+    author: Mapped[str] = mapped_column(db.String(255), nullable=False)
+    genre: Mapped[str] = mapped_column(db.String(255), nullable=False)
+    desc: Mapped[str] = mapped_column(db.String(255), nullable=False)
+    title: Mapped[str] = mapped_column(db.String(255), nullable=False)
 
-app.run()
+with app.app_context():
+    db.create_all()
+app.run(debug=True)
