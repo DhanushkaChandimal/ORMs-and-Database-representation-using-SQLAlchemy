@@ -13,6 +13,13 @@ class Base(DeclarativeBase):
 db = SQLAlchemy(model_class=Base)
 db.init_app(app)
 
+loan_book = db.Table(
+    'loan_book',
+    Base.metadata,
+    db.Column('loan_id', db.ForeignKey('loans.id')),
+    db.Column('Book_id', db.ForeignKey('books.id'))
+)
+
 class Member(Base):
     __tablename__ = 'members'
     
@@ -22,7 +29,7 @@ class Member(Base):
     DOB: Mapped[date]
     password: Mapped[str] = mapped_column(db.String(255), nullable=False)
 
-    loans: Mapped[List['Loan']] = db.relationship(back_populate='member')
+    loans: Mapped[List['Loan']] = db.relationship(back_populates='member')
 
 class Loan(Base):
     __tablename__ = 'loans'
@@ -31,7 +38,8 @@ class Loan(Base):
     loan_date: Mapped[date] = mapped_column(db.Date)
     member_id: Mapped[int] = mapped_column(db.ForeignKey('members.id'))
 
-    member: Mapped['Member'] = db.relationship(back_populate='loan')
+    member: Mapped['Member'] = db.relationship(back_populates='loan')
+    books: Mapped[List['Book']] = db.relationship(secondary=loan_book, back_populates='loans')
     
 class Book(Base):
     __tablename__ = 'books'
@@ -41,6 +49,8 @@ class Book(Base):
     genre: Mapped[str] = mapped_column(db.String(255), nullable=False)
     desc: Mapped[str] = mapped_column(db.String(255), nullable=False)
     title: Mapped[str] = mapped_column(db.String(255), nullable=False)
+    
+    loans: Mapped[List['Loan']] = db.relationship(secondary=loan_book, back_populates='books')
 
 with app.app_context():
     db.create_all()
