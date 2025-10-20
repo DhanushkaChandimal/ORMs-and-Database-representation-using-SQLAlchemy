@@ -2,6 +2,7 @@ from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 from datetime import date
+from typing import List
 
 app = Flask(__name__)
 app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+mysqlconnector://root:1234@localhost/library_db'
@@ -21,12 +22,16 @@ class Member(Base):
     DOB: Mapped[date]
     password: Mapped[str] = mapped_column(db.String(255), nullable=False)
 
+    loans: Mapped[List['Loan']] = db.relationship(back_populate='member')
+
 class Loan(Base):
     __tablename__ = 'loans'
     
     id: Mapped[int] = mapped_column(primary_key=True)
     loan_date: Mapped[date] = mapped_column(db.Date)
     member_id: Mapped[int] = mapped_column(db.ForeignKey('members.id'))
+
+    member: Mapped['Member'] = db.relationship(back_populate='loan')
     
 class Book(Base):
     __tablename__ = 'books'
