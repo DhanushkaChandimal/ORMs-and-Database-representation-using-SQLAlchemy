@@ -12,12 +12,20 @@ class Base(DeclarativeBase):
 db = SQLAlchemy(model_class=Base)
 db.init_app(app)
 
-class Customer(Base):
-    __tablename__ = 'customers'
+class Member(Base):
+    __tablename__ = 'members'
+    
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(db.String(255), nullable=False)
     email: Mapped[str] = mapped_column(db.String(360), nullable=False, unique=True)
     DOB: Mapped[date]
     password: Mapped[str] = mapped_column(db.String(255), nullable=False)
+
+class Loan(Base):
+    __tablename__ = 'loans'
+    
+    id: Mapped[int] = mapped_column(primary_key=True)
+    loan_date: Mapped[date] = mapped_column(db.Date)
+    member_id: Mapped[int] = mapped_column(db.ForeignKey('members.id'))
 
 app.run()
